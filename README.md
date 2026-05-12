@@ -2,8 +2,6 @@
 
 An automated pull request review service that listens to GitHub webhooks, fetches PR diffs, reviews them with an LLM, and posts structured review comments back to GitHub.
 
-The project is intentionally backend-first: it is small enough to understand in an interview, but it demonstrates real production concerns such as webhook verification, provider abstraction, PR size preflight checks, chunking, idempotency, and safe error handling.
-
 ## Highlights
 
 - GitHub webhook endpoint for `pull_request` events
@@ -444,18 +442,15 @@ Ideas for future iterations:
 - Inline prompt customization
 - Model selection from the UI
 
-## Portfolio Talking Points
+## Design Decisions
 
-This project is useful to discuss in interviews because it demonstrates:
+A few intentional choices worth calling out:
 
-- Webhook-based event-driven backend design
-- Third-party API integration with GitHub
-- LLM abstraction through provider adapters
-- Defensive parsing of non-deterministic model output
-- Secure webhook verification
-- Idempotent event processing
-- Practical error handling for external APIs
-- Testable module boundaries
+- **Adapter pattern for LLM providers** — OpenAI and Claude share the same interface. Swapping providers is a one-line config change, not a code change.
+- **Async review after 200 OK** — GitHub expects a fast response on webhooks. The review runs after the response is sent, so GitHub never times out waiting.
+- **In-memory idempotency** — Duplicate webhook deliveries for the same commit SHA are silently skipped. The store lives in memory, so it resets on restart. Good enough for most cases; a database would be the next step for production use.
+- **Defensive JSON parsing** — LLM output is non-deterministic. The parser strips markdown fences and falls back gracefully instead of crashing the review pipeline.
+- **PR size classification before LLM calls** — Sending a 2000-line diff to an LLM is expensive and produces noisy reviews. The preflight step filters out generated files and routes oversized PRs to a guidance comment instead.
 
 ## License
 
