@@ -1,0 +1,39 @@
+{
+  "name": "pr-review-agent",
+  "version": "0.1.0",
+  "description": "Automated GitHub pull request review agent with pluggable LLM providers.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "github",
+    "pull-request",
+    "code-review",
+    "llm",
+    "openai",
+    "anthropic",
+    "webhook"
+  ],
+  "scripts": {
+    "dev": "nodemon",
+    "start": "node src/server.js",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.1",
+    "@octokit/rest": "^21.1.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "openai": "^4.78.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.9"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  }
+}
